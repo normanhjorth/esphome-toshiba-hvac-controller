@@ -151,6 +151,24 @@ static const std::vector<std::vector<uint8_t>> IDU_POST_HANDSHAKE = {
     {0x02, 0x00, 0x02, 0x02, 0x00, 0x00, 0x02, 0x00, 0x00, 0xFA}};
 
 class ToshibaController final : public climate::Climate, public Component {
+    // Compat: ESPHome 2026.x removed the std::string format_hex_pretty() helpers.
+    // Class-local versions work on old and new ESPHome alike.
+    static std::string format_hex_pretty(const uint8_t *data, size_t length) {
+        static const char HEX_CHARS[] = "0123456789ABCDEF";
+        std::string out;
+        out.reserve(length * 3);
+        for (size_t i = 0; i < length; i++) {
+            if (i > 0) out += '.';
+            out += HEX_CHARS[data[i] >> 4];
+            out += HEX_CHARS[data[i] & 0x0F];
+        }
+        return out;
+    }
+    static std::string format_hex_pretty(uint8_t value) { return format_hex_pretty(&value, 1); }
+    static std::string format_hex_pretty(const std::vector<uint8_t> &data) {
+        return format_hex_pretty(data.data(), data.size());
+    }
+
     climate::ClimateTraits supported_traits_;
 
     esphome::uart::UARTComponent* serial_{nullptr};
